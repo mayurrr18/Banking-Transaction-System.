@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium and secure online banking system for managing accounts, deposits, withdrawals, and instant transfers.">
+    <title>Aether Private Bank | Secure Transaction System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js and PDF libraries via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- MAIN CONTAINER -->
+    <main id="app-container">
+
+        <!-- ================= AUTH SECTION ================= -->
+        <section id="auth-section" class="auth-section">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <div class="logo-icon"><i class="fa-solid fa-building-columns"></i></div>
+                    <h1>AETHER <span>PRIVATE BANK</span></h1>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-container" class="auth-form-container active">
+                    <h2>Welcome Back</h2>
+                    <p class="subtitle">Access your account securely and manage transactions.</p>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="login-username"><i class="fa-regular fa-user"></i> Username</label>
+                            <input type="text" id="login-username" required placeholder="Enter your username">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="login-password" required placeholder="Enter your password">
+                                <button type="button" class="toggle-password"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Sign In <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                    <p class="auth-switch">Don't have an account? <a href="#" id="to-register">Register here</a></p>
+                </div>
+
+                <!-- Register Form -->
+                <div id="register-container" class="auth-form-container">
+                    <h2>Create Account</h2>
+                    <p class="subtitle">Join Aether Bank today and experience seamless digital banking.</p>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="reg-fullname"><i class="fa-regular fa-id-card"></i> Full Name</label>
+                            <input type="text" id="reg-fullname" required placeholder="e.g. John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="e.g. john@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-username"><i class="fa-regular fa-user"></i> Username</label>
+                            <input type="text" id="reg-username" required placeholder="Choose a unique username">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password"><i class="fa-solid fa-lock"></i> Password</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="reg-password" required placeholder="Choose a strong password">
+                                <button type="button" class="toggle-password"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Create Account <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </form>
+                    <p class="auth-switch">Already registered? <a href="#" id="to-login">Log in here</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= DASHBOARD SECTION ================= -->
+        <section id="dashboard-section" class="dashboard-section hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-brand">
+                    <i class="fa-solid fa-building-columns brand-icon"></i>
+                    <h2>AETHER</h2>
+                </div>
+                <nav class="sidebar-menu">
+                    <a href="#" class="menu-item active" id="menu-overview" data-tab="overview">
+                        <i class="fa-solid fa-chart-pie"></i> Overview
+                    </a>
+                    <a href="#" class="menu-item" id="menu-transactions" data-tab="transactions">
+                        <i class="fa-solid fa-wallet"></i> Statements
+                    </a>
+                    <a href="#" class="menu-item" id="menu-beneficiaries" data-tab="beneficiaries">
+                        <i class="fa-solid fa-address-book"></i> Contacts
+                    </a>
+                    <a href="#" class="menu-item hidden" id="menu-admin" data-tab="admin">
+                        <i class="fa-solid fa-user-shield"></i> Admin Panel
+                    </a>
+                </nav>
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="avatar-letters">JD</div>
+                    <div class="user-info">
+                        <h4 id="user-display-name">John Doe</h4>
+                        <span id="user-display-username">@johndoe</span>
+                    </div>
+                    <button id="logout-btn" title="Sign Out" class="logout-btn">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="main-content">
+                <!-- Header -->
+                <header class="content-header">
+                    <div>
+                        <span class="date-today" id="current-date">Tuesday, June 23, 2026</span>
+                        <h1 id="welcome-message">Welcome back, John!</h1>
+                    </div>
+                    <div class="header-actions">
+                        <button id="btn-new-account" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Open Account
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Page Tab: Overview -->
+                <div class="tab-content active" id="tab-overview">
+                    <!-- Cards Grid -->
+                    <section class="accounts-section">
+                        <div class="section-header">
+                            <h3>My Accounts</h3>
+                            <span class="account-count" id="account-count">0 Accounts</span>
+                        </div>
+                        <div class="accounts-grid" id="accounts-container">
+                            <!-- Accounts dynamically loaded here -->
+                            <div class="no-accounts-card" id="no-accounts-placeholder">
+                                <i class="fa-solid fa-credit-card"></i>
+                                <p>You don't have any banking accounts yet.</p>
+                                <button class="btn btn-outline" id="btn-create-first-account">Create your first account</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Bottom Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Left Column (Actions & Charts) -->
+                        <div class="dashboard-left-col" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            <!-- Quick Actions -->
+                            <section class="card quick-actions-card">
+                                <h3>Quick Actions</h3>
+                                <div class="actions-grid">
+                                    <button class="action-btn" id="action-deposit">
+                                        <div class="action-icon deposit"><i class="fa-solid fa-arrow-down-long"></i></div>
+                                        <span>Deposit</span>
+                                    </button>
+                                    <button class="action-btn" id="action-withdraw">
+                                        <div class="action-icon withdraw"><i class="fa-solid fa-arrow-up-long"></i></div>
+                                        <span>Withdraw</span>
+                                    </button>
+                                    <button class="action-btn" id="action-transfer">
+                                        <div class="action-icon transfer"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                                        <span>Transfer</span>
+                                    </button>
+                                </div>
+
+                                <!-- Action Form Panel -->
+                                <div class="action-form-panel hidden" id="quick-action-panel">
+                                    <div class="panel-header">
+                                        <h4 id="panel-title">Deposit Money</h4>
+                                        <button class="close-panel" id="close-panel-btn"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                    <form id="quick-action-form" class="panel-form">
+                                        <input type="hidden" id="action-type" value="">
+                                        
+                                        <div class="form-group" id="group-source">
+                                            <label for="form-source-acc">From Account</label>
+                                            <select id="form-source-acc" class="form-select"></select>
+                                        </div>
+                                        
+                                        <div class="form-group" id="group-target">
+                                            <label for="form-target-acc" id="target-label">Account Number</label>
+                                            <select id="form-target-acc" class="form-select"></select>
+                                            <input type="text" id="form-target-acc-input" class="form-input hidden" placeholder="Enter 10-digit account number">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="form-amount">Amount ($)</label>
+                                            <input type="number" id="form-amount" class="form-input" min="0.01" step="0.01" required placeholder="0.00">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="form-desc">Description</label>
+                                            <input type="text" id="form-desc" class="form-input" placeholder="e.g. Monthly rent, groceries">
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary btn-block" id="panel-submit-btn">Confirm Transaction</button>
+                                    </form>
+                                </div>
+                            </section>
+
+                            <!-- Monthly Spending Chart -->
+                            <section class="card spending-chart-card">
+                                <h3>Spending Breakdown</h3>
+                                <div class="chart-wrapper" style="position: relative; height: 180px; width: 100%; display: flex; justify-content: center; align-items: center;">
+                                    <canvas id="spending-chart"></canvas>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <section class="card recent-activity-card">
+                            <div class="section-header">
+                                <h3>Recent Activity</h3>
+                                <div class="history-filter">
+                                    <label for="history-acc-filter">Account:</label>
+                                    <select id="history-acc-filter" class="form-select-sm">
+                                        <option value="">Select Account</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="activity-list" id="activity-container">
+                                <!-- Dynamic transactions -->
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-list-check"></i>
+                                    <p>Select an account to view transactions</p>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Page Tab: Statements (History) -->
+                <div class="tab-content" id="tab-transactions">
+                    <section class="card full-history-card">
+                        <div class="section-header" style="flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+                            <div>
+                                <h3>Transaction Statement</h3>
+                                <p class="subtitle">Complete log of deposits, withdrawals, and transfers.</p>
+                            </div>
+                            <div class="statement-filters" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                                <select id="statement-acc-filter" class="form-select-sm" style="width: auto;">
+                                    <option value="">Select Account</option>
+                                </select>
+                                <select id="statement-type-filter" class="form-select-sm" style="width: auto;">
+                                    <option value="">All Types</option>
+                                    <option value="DEPOSIT">Deposits</option>
+                                    <option value="WITHDRAWAL">Withdrawals</option>
+                                    <option value="TRANSFER">Transfers</option>
+                                </select>
+                                <input type="text" id="statement-search-input" class="form-select-sm" placeholder="Search description..." style="width: 150px; padding: 0.35rem 0.75rem;">
+                                <button id="btn-export-csv" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;"><i class="fa-solid fa-file-csv"></i> CSV</button>
+                                <button id="btn-export-pdf" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                            </div>
+                        </div>
+                        
+                        <div class="statement-table-wrapper" id="pdf-statement-content">
+                            <table class="statement-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Transaction ID</th>
+                                        <th>Type</th>
+                                        <th>Details</th>
+                                        <th>Description</th>
+                                        <th class="amount-col">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statement-tbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">Please select an account to display transactions.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Page Tab: Beneficiaries -->
+                <div class="tab-content" id="tab-beneficiaries">
+                    <div class="dashboard-grid" style="grid-template-columns: 320px 1fr;">
+                        <!-- Add Beneficiary Form -->
+                        <section class="card">
+                            <h3>Add Contact</h3>
+                            <p class="subtitle" style="margin-bottom: 1.5rem;">Save account numbers for fast future transfers.</p>
+                            <form id="add-beneficiary-form">
+                                <div class="form-group">
+                                    <label for="ben-name"><i class="fa-regular fa-user"></i> Display Name</label>
+                                    <input type="text" id="ben-name" required placeholder="e.g. Alice Smith">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ben-account"><i class="fa-regular fa-credit-card"></i> Account Number</label>
+                                    <input type="text" id="ben-account" required placeholder="10-digit account number" pattern="\d{10}">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">Save Contact</button>
+                            </form>
+                        </section>
+
+                        <!-- Beneficiary list -->
+                        <section class="card">
+                            <h3>Saved Contacts</h3>
+                            <div class="activity-list" id="beneficiaries-container" style="max-height: 480px;">
+                                <!-- Dynamic contacts list -->
+                                <div class="empty-state">
+                                    <i class="fa-regular fa-address-book"></i>
+                                    <p>You haven't saved any contacts yet.</p>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Page Tab: Admin Panel -->
+                <div class="tab-content" id="tab-admin">
+                    <!-- Stats Grid -->
+                    <div class="accounts-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 1rem;">
+                        <div class="card text-center" style="padding: 1.5rem;">
+                            <span class="card-label">Total Users</span>
+                            <h2 style="font-size: 2.2rem; color: var(--primary); margin-top: 0.5rem;" id="admin-total-users">0</h2>
+                        </div>
+                        <div class="card text-center" style="padding: 1.5rem;">
+                            <span class="card-label">Active Accounts</span>
+                            <h2 style="font-size: 2.2rem; color: var(--primary); margin-top: 0.5rem;" id="admin-total-accounts">0</h2>
+                        </div>
+                        <div class="card text-center" style="padding: 1.5rem;">
+                            <span class="card-label">Deposits Pool</span>
+                            <h2 style="font-size: 2.2rem; color: var(--primary); margin-top: 0.5rem;" id="admin-total-pool">$0.00</h2>
+                        </div>
+                        <div class="card text-center" style="padding: 1.5rem;">
+                            <span class="card-label">Total Transactions</span>
+                            <h2 style="font-size: 2.2rem; color: var(--primary); margin-top: 0.5rem;" id="admin-total-tx">0</h2>
+                        </div>
+                    </div>
+
+                    <!-- System Log History -->
+                    <section class="card">
+                        <h3>Global Transactions Log</h3>
+                        <p class="subtitle" style="margin-bottom: 1.5rem;">System-wide records of all transaction logs across Aether Bank.</p>
+                        <div class="statement-table-wrapper">
+                            <table class="statement-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>TX ID</th>
+                                        <th>Type</th>
+                                        <th>Sender Acct</th>
+                                        <th>Recipient Acct</th>
+                                        <th class="amount-col">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-transactions-tbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">Loading system database...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Create Account Modal -->
+    <div class="modal-overlay" id="new-account-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Open Banking Account</h3>
+                <button class="modal-close" id="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="new-account-form">
+                <div class="form-group">
+                    <label for="new-acc-type">Account Type</label>
+                    <select id="new-acc-type" class="form-select" required>
+                        <option value="SAVINGS">Savings Account</option>
+                        <option value="CHECKING">Checking Account</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="new-acc-balance">Initial Deposit ($)</label>
+                    <input type="number" id="new-acc-balance" class="form-input" min="0" step="0.01" value="0.00" required>
+                    <small>Funds will be credited instantly upon account creation.</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="cancel-modal-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Open Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transaction Receipt Modal -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-box" id="pdf-receipt-content" style="max-width: 380px; font-family: var(--font-sans); border-top: 3px solid var(--primary); padding: 2rem;">
+            <div class="text-center" style="margin-bottom: 1.5rem;">
+                <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: var(--accent-emerald); margin-bottom: 0.5rem;"></i>
+                <h3 style="font-family: var(--font-serif); font-size: 1.4rem; font-weight: 500;">TRANSACTION RECEIPT</h3>
+                <span class="text-mono" style="color: var(--text-secondary); font-size: 0.75rem;" id="receipt-tx-id">#TX-000000</span>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px dashed var(--border-color); border-bottom: 1px dashed var(--border-color); padding: 1.25rem 0; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                    <span style="color: var(--text-secondary);">Transaction Type:</span>
+                    <strong style="color: #ffffff;" id="receipt-type">TRANSFER</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                    <span style="color: var(--text-secondary);">Date & Time:</span>
+                    <span style="color: #ffffff;" id="receipt-date">Jun 23, 2026, 10:12 PM</span>
+                </div>
+                <div id="receipt-source-row" style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                    <span style="color: var(--text-secondary);">Sender Account:</span>
+                    <span class="text-mono" style="color: #ffffff;" id="receipt-source">1234567890</span>
+                </div>
+                <div id="receipt-target-row" style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                    <span style="color: var(--text-secondary);">Recipient Account:</span>
+                    <span class="text-mono" style="color: #ffffff;" id="receipt-target">0987654321</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                    <span style="color: var(--text-secondary);">Description:</span>
+                    <span style="color: #ffffff; max-width: 150px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" id="receipt-desc">Dinner transfer</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 0.25rem;">
+                    <span style="color: var(--text-secondary); font-weight: 600;">Amount:</span>
+                    <strong style="color: var(--primary); font-size: 1.1rem;" id="receipt-amount">$100.00</strong>
+                </div>
+            </div>
+            
+            <div class="modal-actions" style="margin-top: 0; justify-content: center; gap: 0.5rem; width: 100%;">
+                <button type="button" class="btn btn-outline" id="close-receipt-btn" style="flex: 1; padding: 0.5rem;">Close</button>
+                <button type="button" class="btn btn-primary" id="btn-download-receipt" style="flex: 1.2; padding: 0.5rem; font-size: 0.75rem;"><i class="fa-solid fa-download"></i> PDF Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
